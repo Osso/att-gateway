@@ -33,8 +33,7 @@ fn extract_nonce_for_form(html: &str, action_contains: &str) -> Option<String> {
 }
 
 pub fn device(client: &GatewayClient) -> Result<()> {
-    eprintln!("WARNING: This will fully reboot the gateway. It takes 2-3 minutes.");
-    eprintln!("Proceeding...");
+    eprintln!("WARNING: This will fully reboot the gateway. It takes ~145 seconds.");
 
     let html = client.get_page("/cgi-bin/restart.ha")?;
     let nonce = extract_nonce(&html).context("No nonce found on restart page")?;
@@ -43,7 +42,10 @@ pub fn device(client: &GatewayClient) -> Result<()> {
         ("nonce", nonce.as_str()),
         ("Restart", "Restart"),
     ];
-    client.post_form("/cgi-bin/restart.ha", &fields)?;
-    eprintln!("Device reboot initiated. Gateway will be offline for 2-3 minutes.");
+    // Connection reset is expected — gateway drops the connection as it reboots
+    match client.post_form("/cgi-bin/restart.ha", &fields) {
+        Ok(_) | Err(_) => {}
+    }
+    eprintln!("Device reboot initiated.");
     Ok(())
 }
