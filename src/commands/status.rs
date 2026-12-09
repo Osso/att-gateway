@@ -12,7 +12,7 @@ pub fn run(client: &GatewayClient) -> Result<()> {
 }
 
 fn parse_status_page(html: &str) -> Value {
-    let doc = Html::parse_document(&html);
+    let doc = Html::parse_document(html);
     let pairs = table_pairs(&doc);
     let mut status = json!({});
     let mut broadband: serde_json::Map<String, Value> = serde_json::Map::new();
@@ -141,8 +141,7 @@ fn normalize_key(key: &str) -> String {
     key.to_lowercase()
         .replace(' ', "_")
         .replace(':', "")
-        .replace('/', "_")
-        .replace('-', "_")
+        .replace(['/', '-'], "_")
         .chars()
         .filter(|c| c.is_alphanumeric() || *c == '_')
         .collect()

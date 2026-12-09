@@ -20,10 +20,10 @@ fn extract_nonce_for_form(html: &str, action_contains: &str) -> Option<String> {
     let nonce_sel = Selector::parse("input[name='nonce']").ok()?;
     for form in doc.select(&form_sel) {
         let action = form.value().attr("action").unwrap_or("");
-        if action.contains(action_contains) {
-            if let Some(input) = form.select(&nonce_sel).next() {
-                return input.value().attr("value").map(str::to_string);
-            }
+        if action.contains(action_contains)
+            && let Some(input) = form.select(&nonce_sel).next()
+        {
+            return input.value().attr("value").map(str::to_string);
         }
     }
     None
